@@ -1,6 +1,6 @@
 Here are the steps required to build the borked version with an out-of-bounds memory access.  The commit prior to the one with the fix is `8a71b5860d30eb97daa2bd9db62a73578c7b6b79`.  The fix is in `b6ab48138ce3e8a5f56072b5134de1f067053201`:
 
-```
+```diff
 % git show b6ab48138ce3e8a5f56072b5134de1f067053201
 commit b6ab48138ce3e8a5f56072b5134de1f067053201 (HEAD)
 Author: Trent Nelson <trent@trent.me>
@@ -50,7 +50,7 @@ index 94b79fc..9ce7683 100644
 ```
 
 In a Visual Studio developer console:
-```
+```console
 cd /d c:\src
 git clone https://github.com/tpn/perfecthash ph-tdd-before
 cd ph-tdd-before
@@ -95,7 +95,7 @@ msbuild /nologo /m /t:Rebuild /p:Configuration=Debug;Platform=x64
 The bug actually manifests as silent memory corruption.  We can leverage `gflags.exe` to force the bug to manifest as an access violation, which is required to generate the crash.  Via Administrator:
 
 ```
-gflags -i PerfectHashBulkCreate.exe +hpa
+gflags.exe -i PerfectHashBulkCreate.exe +hpa
 ```
 
 Open Windbg Preview as Administrator, go to *Launch Executable (Advanced)*, and configure things as follows:
