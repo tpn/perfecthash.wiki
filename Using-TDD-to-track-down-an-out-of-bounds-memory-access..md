@@ -1,4 +1,4 @@
-Here are the steps required to build the borked version with an out-of-bounds memory access.  The commit prior to the one with the fix is `8a71b5860d30eb97daa2bd9db62a73578c7b6b79`.  The fix is in this commit: [spoiler alert](https://github.com/tpn/perfecthash/commit/b6ab48138ce3e8a5f56072b5134de1f067053201).
+Here are the steps required to build the borked version with an out-of-bounds memory access.  Prompted by Twitter discussion with [Tim Misiak](https://twitter.com/timmisiak/status/1611463090432004096?s=20&t=RzoGGhE4ulI1DBwKQ-VIcQ).  The commit prior to the one with the fix is `8a71b5860d30eb97daa2bd9db62a73578c7b6b79`.  The fix is in this commit: [spoiler alert](https://github.com/tpn/perfecthash/commit/b6ab48138ce3e8a5f56072b5134de1f067053201).
 
 In a Visual Studio developer console:
 ```console
