@@ -43,7 +43,7 @@ Build the debug version:
 msbuild /nologo /m /t:Rebuild /p:Configuration=Debug;Platform=x64
 ```
 
-The bug actually manifests as silent memory corruption.  We can leverage `gflags.exe` to force the bug to manifest as an access violation, which is required to generate the crash.  Via Administrator:
+The bug actually manifests as silent memory corruption with regards to the statistics used to collect cache line occupancy information for a perfect hash table's "assigned" array.  We can leverage `gflags.exe` to force the bug to manifest as an access violation, which is required to generate the crash.  Via Administrator:
 
 ```
 gflags.exe -i PerfectHashBulkCreate.exe +hpa
