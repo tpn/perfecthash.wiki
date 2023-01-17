@@ -1,53 +1,4 @@
-Here are the steps required to build the borked version with an out-of-bounds memory access.  The commit prior to the one with the fix is `8a71b5860d30eb97daa2bd9db62a73578c7b6b79`.  The fix is in `b6ab48138ce3e8a5f56072b5134de1f067053201`:
-
-```diff
-% git show b6ab48138ce3e8a5f56072b5134de1f067053201
-commit b6ab48138ce3e8a5f56072b5134de1f067053201 (HEAD)
-Author: Trent Nelson <trent@trent.me>
-Date:   Mon Nov 4 10:38:27 2019 -0800
-
-    Fix out-of-bounds memory reference.
-
-diff --git a/src/PerfectHash/Graph.c b/src/PerfectHash/Graph.c
-index 94b79fc..9ce7683 100644
---- a/src/PerfectHash/Graph.c
-+++ b/src/PerfectHash/Graph.c
-@@ -734,14 +734,19 @@ Return Value:
-         Count = 0;
-         IsLastCacheLine = (CacheLineIndex == NumberOfCacheLines - 1);
-
-+        //
-+        // Point at the first element in this cache line.
-+        //
-+
-+        Assigned = (PASSIGNED)(AssignedCacheLine[CacheLineIndex]);
-+
-         //
-         // For each cache line, enumerate over each individual element, and,
-         // if it is not NULL, increment the local count and total count.
-         //
-
-         for (Index = 0; Index < NUM_ASSIGNED_PER_CACHE_LINE; Index++) {
--            Assigned = AssignedCacheLine[Index];
--            if (*Assigned) {
-+            if (*Assigned++) {
-                 Count++;
-                 Coverage->TotalNumberOfAssigned++;
-             }
-@@ -750,12 +755,6 @@ Return Value:
-         ASSERT(Count >= 0 && Count <= 16);
-         Coverage->NumberOfAssignedPerCacheLineCounts[Count]++;
-
--        //
--        // Advance the cache line pointer.
--        //
--
--        AssignedCacheLine++;
--
-         //
-         // Increment the empty or used counters depending on whether or not
-         // any assigned elements were detected.
-```
+Here are the steps required to build the borked version with an out-of-bounds memory access.  The commit prior to the one with the fix is `8a71b5860d30eb97daa2bd9db62a73578c7b6b79`.  The fix is in this commit: [spoiler alert](https://github.com/tpn/perfecthash/commit/b6ab48138ce3e8a5f56072b5134de1f067053201).
 
 In a Visual Studio developer console:
 ```console
@@ -109,4 +60,19 @@ Start directory isn't important, set it to anything you like.
 
 Select *[x] Record with Time Travel Debugging*, then press *Configure and Record*, and enter a save location.
 
-Then, press Record.
+Then, press Record.  You should see something like this:
+
+![image](https://user-images.githubusercontent.com/629986/213001934-a87a6983-b3e3-45a1-8797-76c50a50af21.png)
+
+Press *Stop and Debug*.  Here's a rough screen capture of what you can expect:
+![image](https://user-images.githubusercontent.com/629986/213004945-6e36d290-72db-4527-890b-aaab0f3ee80c.png)
+
+You can then step backwards via `t-` to inspect loop variables and figure out how `*Assigned` is resulting in a memory access error.  Or just take a look at the fix here: [spoiler alert](https://github.com/tpn/perfecthash/commit/b6ab48138ce3e8a5f56072b5134de1f067053201).
+
+Don't forget to disable `gflags.exe` when you're done.  Via Administrator:
+
+```
+gflags.exe -i PerfectHashBulkCreate.exe -hpa
+```
+
+
